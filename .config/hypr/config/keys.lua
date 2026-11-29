@@ -12,16 +12,18 @@ hl.bind(mod .. " + mouse:273", hl.dsp.window.resize(), { mouse = true })
 hl.bind(mod .. " + SHIFT + F2", hl.dsp.exec_cmd("hyprctl reload"))
 hl.bind(mod .. " + SHIFT + Q", hl.dsp.exit())
 
-local smw = hl.plugin.split_monitor_workspaces
+local smw = require("plugins.split-monitor-workspaces")
 
-for i = 1, 9 do
-    local key = tostring(i)
-    hl.bind(mod .. " + " .. key, function()
-        return smw.workspace(i)
-    end)
-    hl.bind(mod .. " + SHIFT + " .. key, function()
-        return smw.move_to_workspace_silent(i)
-    end)
+for i = 1, smw.get_amount_of_workspaces() do
+    local n = tostring(i)
+    if n == "10" then
+        goto continue
+    end
+    -- Switch to the Nth workspace on the currently focused monitor.
+    hl.bind(mod .. " +" .. n, smw.workspace(n))
+    -- Move the active window to the Nth workspace on the currently focused monitor silently (no focus change).
+    hl.bind(mod .. " + SHIFT +" .. n, smw.move_to_workspace_silent(n))
+    ::continue::
 end
 
 --default amogus
@@ -34,20 +36,21 @@ hl.bind(mod .. " + SHIFT + W", hl.dsp.exec_cmd(Browser2))
 hl.bind(mod .. " + R", hl.dsp.exec_cmd(Filemgr))
 hl.bind(mod .. " + SHIFT + R", hl.dsp.exec_cmd(Filemgr2))
 
-hl.bind(mod .. " + Backspace", hl.dsp.exec_cmd("~/.config/hypr/scripts.d/powermenu.sh"))
+hl.bind(mod .. " + Backspace", hl.dsp.exec_cmd("noctalia msg panel-toggle launcher '/session'"))
 
-hl.bind("Print", hl.dsp.exec_cmd("grimblast --freeze copy area"))
-hl.bind("SHIFT + Print", hl.dsp.exec_cmd("grimblast copy output"))
+hl.bind("Print", hl.dsp.exec_cmd("noctalia msg screenshot-region"))
+hl.bind("SHIFT + Print", hl.dsp.exec_cmd("noctalia msg screenshot-fullscreen"))
 
-hl.bind("ALT + SPACE", hl.dsp.exec_cmd("rofi -modes combi -combi-modi drun,run -show combi"))
-hl.bind(mod .. " + 0", hl.dsp.exec_cmd("rofi -terminal '$terminal' -modes window -show window"))
-hl.bind(mod .. " + L", hl.dsp.exec_cmd("rofi -modi emoji -show emoji"))
-hl.bind(mod .. " + Y", hl.dsp.exec_cmd("~/.config/hypr/scripts.d/rofi-dict.sh"))
+hl.bind("ALT + SPACE", hl.dsp.exec_cmd("noctalia msg panel-toggle launcher"))
+hl.bind(mod .. " + SPACE", hl.dsp.exec_cmd("noctalia msg panel-toggle launcher"))
+hl.bind(mod .. " + 0", hl.dsp.exec_cmd("noctalia msg window-switcher"))
+hl.bind(mod .. " + L", hl.dsp.exec_cmd("noctalia msg panel-toggle launcher '/emo'"))
+hl.bind(mod .. " + Y", hl.dsp.exec_cmd("~/.config/hypr/scripts.d/noctalia-dict.sh"))
 
-hl.bind(mod .. " + X", hl.dsp.exec_cmd("hyprlock"))
+hl.bind(mod .. " + X", hl.dsp.exec_cmd("noctalia msg session lock"))
 
-hl.bind(mod .. " + C", hl.dsp.exec_cmd("cliphist list | rofi -dmenu | cliphist decode | wl-copy"))
-hl.bind(mod .. " + SHIFT + C", hl.dsp.exec_cmd("cliphist wipe"))
+hl.bind(mod .. " + C", hl.dsp.exec_cmd("noctalia msg panel-toggle clipboard"))
+hl.bind(mod .. " + SHIFT + C", hl.dsp.exec_cmd("noctalia msg clipboard-clear"))
 
 hl.bind("INSERT", hl.dsp.exec_cmd("flatpak run org.equicord.equibop --toggle-mic"))
 hl.bind("SHIFT + INSERT", hl.dsp.exec_cmd("flatpak run org.equicord.equibop --toggle-deafen"))
@@ -55,33 +58,33 @@ hl.bind("SHIFT + INSERT", hl.dsp.exec_cmd("flatpak run org.equicord.equibop --to
 --XF86
 hl.bind(
     "XF86AudioRaiseVolume",
-    hl.dsp.exec_cmd("swayosd-client --output-volume raise"),
+    hl.dsp.exec_cmd("wpctl set-volume -l 1.0 @DEFAULT_AUDIO_SINK@ 5%+"),
     { locked = true, repeating = true }
 )
 hl.bind(
     "XF86AudioLowerVolume",
-    hl.dsp.exec_cmd("swayosd-client --output-volume lower"),
+    hl.dsp.exec_cmd("wpctl set-volume -l 1.0 @DEFAULT_AUDIO_SINK@ 5%-"),
     { locked = true, repeating = true }
 )
 hl.bind(
     "XF86AudioMute",
-    hl.dsp.exec_cmd("swayosd-client --output-volume mute-toggle"),
+    hl.dsp.exec_cmd("wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle"),
     { locked = true, repeating = true }
 )
 hl.bind(
     "XF86AudioMicMute",
-    hl.dsp.exec_cmd("swayosd-client --input-volume mute-toggle"),
+    hl.dsp.exec_cmd("wpctl set-mute @DEFAULT_AUDIO_SOURCE@ toggle"),
     { locked = true, repeating = true }
 )
-hl.bind("CAPS + Caps_Lock", hl.dsp.exec_cmd("swayosd-client --caps-lock"), { locked = true, repeating = true })
+hl.bind("XF86Launch1",hl.dsp.exec_cmd("wpctl set-mute -p $(hyprctl activewindow -j | jq '.pid') toggle"))
 
 hl.bind("XF86AudioMedia", hl.dsp.exec_cmd(Music))
 hl.bind("XF86AudioPlay", hl.dsp.exec_cmd("playerctl play-pause"), { locked = true, repeating = true })
 hl.bind("XF86AudioNext", hl.dsp.exec_cmd("playerctl next"), { locked = true, repeating = true })
 hl.bind("XF86AudioPrev", hl.dsp.exec_cmd("playerctl previous"), { locked = true, repeating = true })
-hl.bind("XF86MonBrightnessUp", hl.dsp.exec_cmd("swayosd-client --brightness +3"), { locked = true, repeating = true })
-hl.bind("XF86MonBrightnessDown", hl.dsp.exec_cmd("swayosd-client --brightness -3"), { locked = true, repeating = true })
-hl.bind("XF86Calculator", hl.dsp.exec_cmd("rofi -show calc -modi calc -no-show-match -no-sort"))
+hl.bind("XF86MonBrightnessUp", hl.dsp.exec_cmd("noctalia msg brightness-up 5"), { locked = true, repeating = true })
+hl.bind("XF86MonBrightnessDown", hl.dsp.exec_cmd("noctalia msg brightness-down 5"), { locked = true, repeating = true })
+hl.bind("XF86Calculator", hl.dsp.exec_cmd("noctalia msg panel-toggle launcher '/calc '"))
 hl.bind("XF86WWW", hl.dsp.exec_cmd(Browser))
 hl.bind("XF86HomePage", hl.dsp.exec_cmd("tor-browser"))
 hl.bind("XF86Display", hl.dsp.exec_cmd("wdisplays"))
@@ -111,8 +114,8 @@ hl.bind(
     hl.dsp.exec_cmd("mpc --host 127.0.0.1 seekthrough +5"),
     { locked = true, repeating = true }
 )
-hl.bind(mod .. " + E", hl.dsp.exec_cmd("~/.config/hypr/scripts.d/mpd-rofi.sh"))
-hl.bind(mod .. " + SHIFT + E", hl.dsp.exec_cmd("~/.config/hypr/scripts.d/mpd-rofi.sh add"))
+hl.bind(mod .. " + E", hl.dsp.exec_cmd("~/.config/hypr/scripts.d/mpd-noctalia.sh"))
+hl.bind(mod .. " + SHIFT + E", hl.dsp.exec_cmd("~/.config/hypr/scripts.d/mpd-noctalia.sh add"))
 hl.bind(mod .. " + G", hl.dsp.exec_cmd("~/.config/hypr/scripts.d/translate.sh"))
 hl.bind(mod .. " + SHIFT + G", hl.dsp.exec_cmd("~/.config/hypr/scripts.d/translate.sh en"))
 
@@ -163,10 +166,10 @@ local function zoomfunction(value)
 end
 
 hl.bind(mod .. " + CTRL + mouse_down", function()
-    zoomfunction(0.7)
+    zoomfunction(-0.7)
 end)
 hl.bind(mod .. " + CTRL + mouse_up", function()
-    zoomfunction(-0.7)
+    zoomfunction(0.7)
 end)
 hl.bind(mod .. " + CTRL + mouse:274", function()
     hl.config({ cursor = { zoom_factor = 1.0 } })

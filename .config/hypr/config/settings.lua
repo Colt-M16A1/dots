@@ -4,29 +4,14 @@ hl.config({
         gaps_in = 4,
         gaps_out = 10,
         border_size = 2,
-        col = {
-            active_border = Col_primary,
-            inactive_border = Col_on_primary,
-            nogroup_border = Col_secondary,
-            nogroup_border_active = Col_on_secondary,
-        },
     },
     group = {
-        col = {
-            border_active = Col_primary,
-            border_inactive = Col_on_primary,
-        },
         groupbar = {
             font_size = 15,
             height = 25,
             indicator_height = 3,
             gaps_in = 3,
             gaps_out = 3,
-            text_color = Col_surface,
-            col = {
-                active = Col_primary,
-                inactive = Col_on_primary,
-            },
             gradients = true,
             gradient_round_only_edges = false,
             gradient_rounding = 5,
@@ -60,16 +45,8 @@ hl.config({
         enable_anr_dialog = false,
         font_family = "BlexMono Nerd Font Mono",
     },
-    plugin = {
-        split_monitor_workspaces = {
-            count = 10,
-            keep_focused = 1,
-            enable_notifications = 0,
-            enable_persistent_workspaces = 0,
-            enable_wrapping = 0,
-            link_monitors = 0,
-            -- enable_hy3                = 1,
-        },
+    render = {
+        icc_vcgt_enabled = true,
     },
     debug = {
         --disable_logs = false,
@@ -90,7 +67,17 @@ end
 
 Laptop = isIntelGPU()
 
-local smw = hl.plugin.split_monitor_workspaces
+package.path = package.path .. ";./?.lua;./?/init.lua"
+local smw = require("plugins.split-monitor-workspaces")
+smw.setup({
+    workspace_count = 9,
+    keep_focused = true,
+    enable_notifications = false,
+    enable_persistent_workspaces = false,
+    enable_wrapping = false,
+    link_monitors = false,
+    monitor_priority = { "DP-1", "HDMI-A-1" },
+})
 
 if Laptop then
     hl.config({
@@ -99,7 +86,24 @@ if Laptop then
             new_render_scheduling = true,
         },
     })
-    smw.monitor_priority({ "LVDS-1" })
+    smw.setup({ monitor_priority = { "LVDS-1" } })
+
+    local f = io.open("/sys/class/power_supply/BAT0/status", "r")
+    if not f then
+        return nil
+    end
+    local status = f:read("*l"):lower()
+    f:close()
+    local battery = status:find("discharging") ~= nil
+
+    if battery then
+        hl.config({
+            decoration = {
+                blur = { enabled = false },
+                shadow = { enabled = false },
+            },
+        })
+    end
 else
     hl.config({
         render = {
@@ -111,8 +115,14 @@ else
         cursor = {
             default_monitor = "DP-1",
         },
+        decoration = {
+            wobble = {
+                enabled = true,
+                intensity = 0.3,
+            },
+        },
     })
-    smw.monitor_priority({ "DP-1", "HDMI-A-1" })
+    smw.setup({ monitor_priority = { "DP-1", "HDMI-A-1" } })
 end
 
 hl.curve("specialWorkSwitch", { type = "bezier", points = { { 0.05, 0.7 }, { 0.1, 1 } } })

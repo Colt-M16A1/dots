@@ -1,6 +1,5 @@
-vim.loader.enable()
-require 'settings'
-require 'config'
-require 'keybinds'
 require 'plugins'
+require 'config'
 require 'lsp'
+require 'settings'
+require 'keys'

@@ -3,7 +3,7 @@ local tearing_list = {
         "^(steam_app)(.*)",
         "org.vinegarhq.Sober",
         "osu!",
-        "uzdoom",
+        "org.zdoom.UZDoom",
         "gamescope",
         "zandronum",
         "raze",
@@ -17,6 +17,11 @@ local tearing_list = {
         "postal2-bin",
         "^(.*)(.exe)$",
         "xash3d",
+        "PoseidonGame",
+        "com.mojang.minecraft",
+        "com.roblox.RobloxPlayer",
+        "me.daeese.apps.ginrose.player",
+        "com.moonlight_stream.Moonlight",
     },
     titles = {
         "^(Minecraft)(.*)",
@@ -24,6 +29,7 @@ local tearing_list = {
         "^(.*)(quake)(.*)",
         "ironwail",
         "^(War Thunder)(.*)",
+        "^(GTA)(.*)",
     },
 }
 
@@ -89,9 +95,11 @@ for _, pattern in ipairs(privacy_list.classes) do
     })
 end
 
+local xwayland_col = require("noctalia").colors.error
+
 hl.window_rule({
     match = { xwayland = true },
-    border_color = Col_error,
+    border_color = xwayland_col,
 })
 
 hl.layer_rule({
@@ -109,7 +117,7 @@ hl.layer_rule({
 hl.layer_rule({
     match = { namespace = "swayosd" },
     blur = true,
-    ignore_alpha = 0.5
+    ignore_alpha = 0.5,
 })
 hl.layer_rule({
     match = { namespace = "swaync-control-center" },
@@ -123,8 +131,8 @@ hl.layer_rule({
     no_screen_share = true,
     ignore_alpha = 0.5,
 })
-hl.layer_rule({
-    match = { namespace = "vicinae" },
-    blur = true,
-    ignore_alpha = 0,
-})
+--hl.layer_rule({
+--    match = { namespace = "vicinae" },
+--    blur = true,
+--    ignore_alpha = 0,
+--})
